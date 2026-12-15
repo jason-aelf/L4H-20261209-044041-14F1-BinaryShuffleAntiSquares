@@ -27,8 +27,28 @@ SOFTWARE.
 import LeanProofs.ShuffleW.Defs
 import Lean4Human.ShuffleRunCount
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
+private theorem cut09_toU {k x y r0 r1 r2 r3 r4 r5 r6 carried a b c : Nat}
+    (hcut : 0 = x + y) (hfirst : r0 + carried = y)
+    (hsplit : a + b = 0) (hclose : r1 = 0 + a) (hcarry : c = carried + b)
+    (hrest : ZS 0 c [0, k + 5, 2, 0, 0, 0, k + 4, 0, 0, 1, x] [r2, r3, r4, r5, r6] [r0, r1, r2, r3, r4, r5, r6]) : False := by
+  simp only [Nat.add_eq_zero_iff, Nat.zero_add, Nat.add_zero] at *
+  try casesm* _ ∧ _
+  try subst_vars
+  repeat (first | omega | (casesm ZS _ _ _ _ _ <;>
+    (try simp only [Nat.add_eq_zero_iff, Nat.zero_add, Nat.add_zero] at *) <;>
+    (try casesm* _ ∧ _) <;> (try subst_vars)))
+
+private theorem cut09_toV {k x y r0 r1 r2 r3 r4 r5 r6 carried a b c : Nat}
+    (hcut : 0 = x + y) (hfirst : r0 + carried = y)
+    (hsplit : a + b = 0) (hclose : r0 = carried + b) (hcarry : c = 0 + a)
+    (hrest : ZS c 0 [0, k + 5, 2, 0, 0, 0, k + 4, 0, 0, 1, x] [r1, r2, r3, r4, r5, r6] [r1, r2, r3, r4, r5, r6]) : False := by
+  simp only [Nat.add_eq_zero_iff, Nat.zero_add, Nat.add_zero] at *
+  try casesm* _ ∧ _
+  try subst_vars
+  repeat (first | omega | (casesm ZS _ _ _ _ _ <;>
+    (try simp only [Nat.add_eq_zero_iff, Nat.zero_add, Nat.add_zero] at *) <;>
+    (try casesm* _ ∧ _) <;> (try subst_vars)))
+
 /-- Rotations of `W k` whose cut lies in zero run 9. -/
 theorem W_cut09 (k : Nat) (p s : List Bool) (h : p ++ s = W k)
     (hlen : (zruns p).length = 10) : ¬ IsShuffleSquare (s ++ p) := by
@@ -52,6 +72,7 @@ theorem W_cut09 (k : Nat) (p s : List Bool) (h : p ++ s = W k)
     simp only [List.length_nil, List.length_cons] at hRlen <;> (try omega)
   obtain ⟨carried, hfirst, htail⟩ := hR.first_to_left
   clear hR
-  repeat (first | omega | (casesm ZS _ _ _ _ _ <;>
-    (try simp only [Nat.add_eq_zero_iff, Nat.zero_add, Nat.add_zero] at *) <;>
-    (try casesm* _ ∧ _) <;> (try subst_vars)))
+  simp only [Nat.zero_add] at htail
+  cases htail with
+  | toU hsum hclose hcarry hrest => exact cut09_toU (by assumption) hfirst hsum hclose hcarry hrest
+  | toV hsum hclose hcarry hrest => exact cut09_toV (by assumption) hfirst hsum hclose hcarry hrest

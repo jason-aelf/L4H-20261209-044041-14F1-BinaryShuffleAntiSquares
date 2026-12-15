@@ -93,5 +93,3 @@ theorem W_isAntiSquare (k : Nat) : IsAntiSquare (W k) :=
 theorem exists_antiSquare (n : Nat) (hn : 12 ≤ n) :
     ∃ w : List Bool, w.length = 2 * n ∧ IsAntiSquare w :=
   ⟨W (n - 12), by rw [W_length]; omega, W_isAntiSquare _⟩
-
-#print axioms exists_antiSquare
